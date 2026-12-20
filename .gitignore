@@ -1,0 +1,15 @@
+# Dependencies & build output
+node_modules/
+dist/
+.wrangler/
+
+# Local environment & secrets
+.env
+.env.local
+.env.*.local
+.dev.vars
+cloudflare-worker-proxy/wrangler.jsonc
+
+# OS / editor
+.DS_Store
+*.log

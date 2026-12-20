@@ -1,0 +1,37 @@
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - authd
+      - upstream
+
+  authd:
+    image: ghcr.io/23step/23pass-authd:latest
+    environment:
+      PORT: "2323"
+      PASS23_SITE_KEY: "${PASS23_SITE_KEY:?Set PASS23_SITE_KEY in .env}"
+      PASS23_SECRET_KEY: "${PASS23_SECRET_KEY:?Set PASS23_SECRET_KEY in .env}"
+      PASS23_AUTH_ORIGIN: "${PASS23_AUTH_ORIGIN:-https://auth.23pass.com}"
+      PASS23_PROXY_TYPE: "nginx"
+      PASS23_PROXY_MODE: "nginx"
+      PASS23_LOCK_PROXY_MODE: "true"
+      PASS23_TRUSTED_GEO_PROVIDER: "${PASS23_TRUSTED_GEO_PROVIDER:-edge}"
+      PASS23_TRUSTED_PROXY_HOPS: "${PASS23_TRUSTED_PROXY_HOPS:-1}"
+      ALLOW_INSECURE_LOCAL_COOKIE: "${ALLOW_INSECURE_LOCAL_COOKIE:-true}"
+    expose:
+      - "2323"
+
+  upstream:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./upstream:/app:ro
+    command: ["node", "server.mjs"]
+    environment:
+      PORT: "8081"
+    expose:
+      - "8081"

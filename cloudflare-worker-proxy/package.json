@@ -1,0 +1,26 @@
+{
+  "name": "23pass-example-cloudflare-worker-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-SDK Cloudflare Worker edge proxy running @23pass/node createCloudflareWorkerHandler in front of an unmodified origin",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@23pass/node": "^2.4.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250501.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4",
+    "wrangler": "~4.50.0"
+  }
+}

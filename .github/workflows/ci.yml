@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, build & test (${{ matrix.example }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        example:
+          - hono-route-guard-and-widget
+          - cloudflare-worker-proxy
+          - oidc-login-pkce
+          - enterprise-sso-3fa
+    defaults:
+      run:
+        working-directory: ${{ matrix.example }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+
+  nginx-config:
+    name: Validate nginx-authd-sidecar syntax
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check nginx-authd-sidecar/upstream/server.mjs
+      - run: docker compose -f nginx-authd-sidecar/docker-compose.yml config --quiet
+        env:
+          PASS23_SITE_KEY: pk_live_ci_placeholder
+          PASS23_SECRET_KEY: sk_live_ci_placeholder

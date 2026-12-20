@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "my-23pass-edge-proxy",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": false,
+  "vars": {
+    "PASS23_AUTH_ORIGIN": "https://auth.23pass.com",
+    "PASS23_SITE_KEY": "pk_live_YOUR_SITE_KEY",
+    "UPSTREAM_ORIGIN": "https://your-origin.example.com"
+  }
+  // Store secrets strictly via Wrangler Secrets (NEVER commit secrets):
+  //   npx wrangler secret put PASS23_SECRET_KEY
+  //   npx wrangler secret put ORIGIN_SHARED_SECRET   # optional shared header to lock direct origin access
+  //
+  // Bind your custom domain or zone route:
+  // "routes": [
+  //   { "pattern": "app.example.com", "custom_domain": true }
+  // ]
+}
