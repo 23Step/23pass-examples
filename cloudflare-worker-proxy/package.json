@@ -15,7 +15,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@23pass/node": "^2.4.0"
+    "@23pass/node": "^2.5.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20250501.0",

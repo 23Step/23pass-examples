@@ -21,6 +21,7 @@ jobs:
           - cloudflare-worker-proxy
           - oidc-login-pkce
           - enterprise-sso-3fa
+          - identity-verification-sessions
     defaults:
       run:
         working-directory: ${{ matrix.example }}

@@ -131,7 +131,7 @@ export function createOidcLoginApp(config: OidcLoginConfig) {
     activeSession
       ? `<div class="card">
           <h2>Signed In</h2>
-          <p>Pairwise <code>sub</code>: <code>${escapeHtml(activeSession.claims.sub)}</code> · Strength: <strong>${escapeHtml(activeSession.claims.kyc_strength.toUpperCase())}</strong> · Country: <strong>${escapeHtml(activeSession.claims.country)}</strong></p>
+          <p>Pairwise <code>sub</code>: <code>${escapeHtml(activeSession.claims.sub)}</code> · Strength: <strong>${escapeHtml(activeSession.claims.kyc_strength.toUpperCase())}</strong> · Country: <strong>${escapeHtml(activeSession.claims.country)}</strong>${activeSession.claims.email ? ` · Email: <code>${escapeHtml(activeSession.claims.email)}</code> (${activeSession.claims.email_verified ? 'verified' : 'unverified'})` : ''}</p>
           <form method="POST" action="/auth/start" style="display:inline-block;margin-bottom:10px;">
             <select name="strength">
               <option value="lite">Step up / re-auth: Lite</option>
@@ -157,6 +157,9 @@ export function createOidcLoginApp(config: OidcLoginConfig) {
               <option value="standard">Standard (+AU Photo ID &amp; Selfie)</option>
               <option value="strong">Strong (3FA · SMS + ID + APRA Bank)</option>
             </select>
+            <label style="margin-right:10px;font-size:14px;">
+              <input type="checkbox" name="include_email" value="1" /> Request verified email
+            </label>
             <button type="submit"${config.clientId ? '' : ' disabled'}>Continue with 23Pass™</button>
           </form>
         </div>`
@@ -173,11 +176,15 @@ export function createOidcLoginApp(config: OidcLoginConfig) {
 
     const form = (await c.req.parseBody().catch(() => ({}))) as Record<string, string | File>;
     const minStrength = parseStrength(form.strength);
+    const includeEmail = form.include_email === '1' || form.include_email === 'true';
     const prompt = form.prompt === 'login' ? 'login' : undefined;
 
     const req = await createPass23LoginRequest({
       clientId: config.clientId,
       redirectUri,
+      scope: includeEmail
+        ? 'openid profile email pass23:assurance'
+        : 'openid profile pass23:assurance',
       minStrength,
       prompt,
       authOrigin: config.authOrigin,

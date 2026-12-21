@@ -1,0 +1,29 @@
+{
+  "name": "23pass-example-identity-verification-sessions",
+  "version": "1.0.0",
+  "private": true,
+  "description": "23Pass Identity Verification Sessions & HMAC-SHA256 Signed Webhooks starter using @23pass/node and @23pass/js",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "start": "node dist/server.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@23pass/js": "^2.3.0",
+    "@23pass/node": "^2.5.0",
+    "@hono/node-server": "^1.14.0",
+    "hono": "^4.7.9"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}

@@ -34,6 +34,8 @@ describe('oidc-login-pkce starter', () => {
           kyc_strength: 'standard',
           kyc_lane: 'default_id_sms',
           country: 'AU',
+          email: 'alex@example.com.au',
+          email_verified: true,
           verified_factors: ['sms', 'id'],
           amr: ['sms', 'id'],
         })
@@ -49,7 +51,7 @@ describe('oidc-login-pkce starter', () => {
           token_type: 'Bearer',
           expires_in: 3600,
           id_token: idToken,
-          scope: 'openid profile pass23:assurance',
+          scope: 'openid profile email pass23:assurance',
         });
       }
       if (url.endsWith('/oidc/userinfo')) {
@@ -59,6 +61,8 @@ describe('oidc-login-pkce starter', () => {
           kyc_strength: 'standard',
           kyc_lane: 'default_id_sms',
           country: 'AU',
+          email: 'alex@example.com.au',
+          email_verified: true,
           verified_factors: ['sms', 'id'],
           amr: ['sms', 'id'],
         });
@@ -78,13 +82,14 @@ describe('oidc-login-pkce starter', () => {
     const startRes = await app.request('http://localhost:3002/auth/start', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: 'strength=standard',
+      body: 'strength=standard&include_email=1',
     });
     expect(startRes.status).toBe(303);
     const authorizeUrl = new URL(startRes.headers.get('Location')!);
     expect(authorizeUrl.origin).toBe('https://auth.23pass.com');
     expect(authorizeUrl.pathname).toBe('/oidc/authorize');
     expect(authorizeUrl.searchParams.get('code_challenge_method')).toBe('S256');
+    expect(authorizeUrl.searchParams.get('scope')).toBe('openid profile email pass23:assurance');
     expect(authorizeUrl.searchParams.get('acr_values')).toBe('urn:23pass:strength:standard');
     const state = authorizeUrl.searchParams.get('state')!;
     capturedNonce = authorizeUrl.searchParams.get('nonce')!;
@@ -116,5 +121,6 @@ describe('oidc-login-pkce starter', () => {
     const html = await homeRes.text();
     expect(html).toContain('p23_pairwise_user_001');
     expect(html).toContain('STANDARD');
+    expect(html).toContain('alex@example.com.au');
   });
 });

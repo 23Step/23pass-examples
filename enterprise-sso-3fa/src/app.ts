@@ -85,20 +85,6 @@ function unsealJson<T>(secret: string, purpose: string, raw: string | undefined)
   }
 }
 
-function extractHardwareKeyClaim(idToken: string): boolean {
-  const parts = idToken.split('.');
-  if (parts.length !== 3) return false;
-  try {
-    const payload = JSON.parse(Buffer.from(parts[1]!, 'base64url').toString('utf8')) as Record<
-      string,
-      unknown
-    >;
-    return payload.hardware_key_verified === true;
-  } catch {
-    return false;
-  }
-}
-
 function parseStrength(raw: unknown): KycStrength {
   return raw === 'standard' || raw === 'strong' ? raw : 'lite';
 }
@@ -200,14 +186,9 @@ export function createEnterpriseSsoApp(config: EnterpriseSsoConfig) {
       clientId: config.clientId,
       redirectUri,
       minStrength,
+      requireHardwareKey,
       authOrigin: config.authOrigin,
     });
-
-    // Append :hwk to acr_values when requiring a physical FIDO2 security key (AAL3)
-    const authorizeUrl = new URL(req.authorizeUrl);
-    if (requireHardwareKey) {
-      authorizeUrl.searchParams.set('acr_values', `urn:23pass:strength:${minStrength}:hwk`);
-    }
 
     const tx: PendingTx = {
       state: req.state,
@@ -227,7 +208,7 @@ export function createEnterpriseSsoApp(config: EnterpriseSsoConfig) {
       maxAge: 600,
     });
 
-    return c.redirect(authorizeUrl.toString(), 303);
+    return c.redirect(req.authorizeUrl, 303);
   });
 
   app.get('/auth/callback', async (c) => {
@@ -255,15 +236,12 @@ export function createEnterpriseSsoApp(config: EnterpriseSsoConfig) {
         codeVerifier: tx.codeVerifier,
         expectedNonce: tx.nonce,
         minStrength: tx.minStrength,
+        requireHardwareKey: tx.requireHardwareKey,
         authOrigin: config.authOrigin,
         fetchImpl: config.fetchImpl,
       });
 
-      const hardwareKeyVerified = extractHardwareKeyClaim(tokens.idToken);
-      if (tx.requireHardwareKey && !hardwareKeyVerified) {
-        return c.redirect('/?error=hardware_security_key_required', 303);
-      }
-
+      const hardwareKeyVerified = tokens.claims.hardware_key_verified === true;
       const session: WorkforceSession = {
         claims: tokens.claims,
         hardwareKeyVerified,
