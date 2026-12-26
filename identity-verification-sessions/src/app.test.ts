@@ -175,5 +175,9 @@ describe('identity-verification-sessions starter', () => {
     const webhookJson = (await goodWebhook.json()) as { received: boolean; event: { sessionId: string } };
     expect(webhookJson.received).toBe(true);
     expect(webhookJson.event.sessionId).toBe('ids_test_001');
+
+    // 6. Reject invalid session ID format cleanly with 400
+    const badId = await app.request('https://shop.example.com.au/api/identity/sessions/not_valid');
+    expect(badId.status).toBe(400);
   });
 });

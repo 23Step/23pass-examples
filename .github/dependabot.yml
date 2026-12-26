@@ -1,0 +1,30 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/hono-route-guard-and-widget"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "npm"
+    directory: "/cloudflare-worker-proxy"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "npm"
+    directory: "/oidc-login-pkce"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "npm"
+    directory: "/enterprise-sso-3fa"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "npm"
+    directory: "/identity-verification-sessions"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "docker"
+    directory: "/nginx-authd-sidecar"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

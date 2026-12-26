@@ -48,7 +48,9 @@ describe('cloudflare-worker-proxy starter', () => {
         Accept: 'text/html',
         'X-23Pass-Verified': '1',
         'X-23Pass-User-Id': 'spoofed_attacker',
-        Cookie: '__Host-23pass_session=secret-cookie; cart=abc123',
+        'X-Vercel-IP-Country': 'AU',
+        'X-Original-URL': '/admin',
+        Cookie: '__Host-23pass_session=secret-cookie; __Host-23pass_cb_state=cb-secret; cart=abc123',
       },
     );
 
@@ -58,6 +60,8 @@ describe('cloudflare-worker-proxy starter', () => {
     expect(captured!.url).toBe('https://origin.example.com/members/cart');
     expect(captured!.headers.get('X-23Pass-Decision')).toBe('domestic_fastpath');
     expect(captured!.headers.get('X-23Pass-User-Id')).toBeNull();
+    expect(captured!.headers.get('X-Vercel-IP-Country')).toBeNull();
+    expect(captured!.headers.get('X-Original-URL')).toBeNull();
     expect(captured!.headers.get('X-23Pass-Origin-Secret')).toBe('test-origin-shared-secret');
     expect(captured!.headers.get('Cookie')).toBe('cart=abc123');
   });

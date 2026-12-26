@@ -3,6 +3,7 @@ import {
   createIdentitySession,
   getIdentitySession,
   redactIdentitySession,
+  stripTrailingChar,
   verify23PassWebhookSignature,
   type Pass23IdentitySessionType,
 } from '@23pass/node';
@@ -41,6 +42,8 @@ function escapeHtml(raw: unknown): string {
     .replace(/'/g, '&#39;');
 }
 
+const SESSION_ID_RE = /^ids_[A-Za-z0-9_-]{2,80}$/;
+
 function parseSessionType(raw: unknown): Pass23IdentitySessionType {
   return typeof raw === 'string' && VALID_TYPES.has(raw as Pass23IdentitySessionType)
     ? (raw as Pass23IdentitySessionType)
@@ -50,7 +53,7 @@ function parseSessionType(raw: unknown): Pass23IdentitySessionType {
 export function createIdentitySessionsApp(config: IdentityStarterConfig) {
   const app = new Hono();
   const recentWebhookEvents: RecordedWebhookEvent[] = [];
-  const publicBase = config.publicOrigin.replace(/\/+$/, '');
+  const publicBase = stripTrailingChar(config.publicOrigin.trim(), '/');
   const webhookUrl = publicBase.startsWith('https://')
     ? `${publicBase}/api/webhooks/23pass`
     : undefined;
@@ -60,6 +63,8 @@ export function createIdentitySessionsApp(config: IdentityStarterConfig) {
     c.header('X-Content-Type-Options', 'nosniff');
     c.header('X-Frame-Options', 'DENY');
     c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+    c.header('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    c.header('Content-Security-Policy', "default-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'");
     c.header('Cache-Control', 'no-store');
   });
 
@@ -119,6 +124,12 @@ export function createIdentitySessionsApp(config: IdentityStarterConfig) {
           ? 18
           : undefined;
     const requireHardwareKey = body.requireHardwareKey === true;
+    const allowReturningPasskey =
+      typeof body.allowReturningPasskey === 'boolean' ? body.allowReturningPasskey : undefined;
+    const expectedPairwiseSub =
+      typeof body.expectedPairwiseSub === 'string' && body.expectedPairwiseSub.trim()
+        ? body.expectedPairwiseSub.trim().slice(0, 128)
+        : undefined;
     const clientReferenceId =
       typeof body.clientReferenceId === 'string' && body.clientReferenceId.trim()
         ? body.clientReferenceId.trim().slice(0, 128)
@@ -129,6 +140,8 @@ export function createIdentitySessionsApp(config: IdentityStarterConfig) {
       type,
       minAge,
       requireHardwareKey,
+      expectedPairwiseSub,
+      ...(allowReturningPasskey !== undefined ? { options: { allow_returning_passkey: allowReturningPasskey } } : {}),
       returnUrl: `${publicBase}/`,
       webhookUrl,
       clientReferenceId,
@@ -162,6 +175,9 @@ export function createIdentitySessionsApp(config: IdentityStarterConfig) {
       return c.json({ error: 'PASS23_SECRET_KEY is not configured' }, 503);
     }
     const sessionId = c.req.param('id').trim();
+    if (!SESSION_ID_RE.test(sessionId)) {
+      return c.json({ error: 'invalid_session_id' }, 400);
+    }
     const session = await getIdentitySession({
       secretKey: config.secretKey,
       sessionId,
@@ -182,6 +198,9 @@ export function createIdentitySessionsApp(config: IdentityStarterConfig) {
       return c.json({ error: 'PASS23_SECRET_KEY is not configured' }, 503);
     }
     const sessionId = c.req.param('id').trim();
+    if (!SESSION_ID_RE.test(sessionId)) {
+      return c.json({ error: 'invalid_session_id' }, 400);
+    }
     const session = await redactIdentitySession({
       secretKey: config.secretKey,
       sessionId,

@@ -16,6 +16,19 @@ export interface Env {
   ORIGIN_SHARED_SECRET?: string;
 }
 
+const STRIPPED_ALT_CDN_HEADERS = [
+  'X-Vercel-IP-Country',
+  'X-Vercel-IP-City',
+  'CloudFront-Viewer-Country',
+  'CloudFront-Viewer-Address',
+  'X-Client-Geo-Country',
+  'X-AppEngine-Country',
+  'X-Client-ASN',
+  'Forwarded',
+  'X-Original-URL',
+  'X-Rewrite-URL',
+] as const;
+
 function stripPass23SessionCookie(cookieHeader: string | null): string | null {
   if (!cookieHeader) return null;
   const kept = cookieHeader
@@ -23,7 +36,13 @@ function stripPass23SessionCookie(cookieHeader: string | null): string | null {
     .map((part) => part.trim())
     .filter((part) => {
       const name = part.split('=', 1)[0]?.trim() ?? '';
-      return name !== '' && name !== SESSION_COOKIE_NAME && name !== '23pass_session';
+      return (
+        name !== '' &&
+        name !== SESSION_COOKIE_NAME &&
+        name !== '23pass_session' &&
+        name !== '__Host-23pass_cb_state' &&
+        name !== '23pass_cb_state'
+      );
     });
   return kept.length > 0 ? kept.join('; ') : null;
 }
@@ -41,6 +60,7 @@ export function buildUpstreamHeaders(
     if (k.toLowerCase().startsWith('x-23pass-')) toDelete.push(k);
   });
   for (const key of toDelete) headers.delete(key);
+  for (const altHeader of STRIPPED_ALT_CDN_HEADERS) headers.delete(altHeader);
 
   // Strip 23Pass session cookies so the zero-SDK origin never receives raw session tokens
   const cleanCookies = stripPass23SessionCookie(headers.get('Cookie'));
@@ -132,18 +152,34 @@ export function createEdgeProxyWorker(options?: {
     ): Promise<Response> {
       const url = new URL(request.url);
       if (url.pathname === '/__edge-health') {
-        return Response.json({
-          ok: true,
-          configured: Boolean(env.PASS23_SITE_KEY?.trim() && env.PASS23_SECRET_KEY?.trim()),
-          upstreamConfigured: Boolean(env.UPSTREAM_ORIGIN?.trim()),
-        });
+        return Response.json(
+          {
+            ok: true,
+            configured: Boolean(env.PASS23_SITE_KEY?.trim() && env.PASS23_SECRET_KEY?.trim()),
+            upstreamConfigured: Boolean(env.UPSTREAM_ORIGIN?.trim()),
+          },
+          {
+            headers: {
+              'X-Content-Type-Options': 'nosniff',
+              'X-Frame-Options': 'DENY',
+              'Cache-Control': 'no-store',
+            },
+          },
+        );
       }
 
       // Fail closed when required keys are missing
       if (!env.PASS23_SITE_KEY?.trim() || !env.PASS23_SECRET_KEY?.trim()) {
         return Response.json(
           { error: '23Pass Worker is not configured (set PASS23_SITE_KEY and PASS23_SECRET_KEY).' },
-          { status: 503 },
+          {
+            status: 503,
+            headers: {
+              'X-Content-Type-Options': 'nosniff',
+              'X-Frame-Options': 'DENY',
+              'Cache-Control': 'no-store',
+            },
+          },
         );
       }
 

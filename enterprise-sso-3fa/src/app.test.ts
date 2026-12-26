@@ -69,6 +69,17 @@ describe('enterprise-sso-3fa starter', () => {
     // Unauthenticated workspace request returns 401
     expect((await app.request('http://localhost:3003/workspace')).status).toBe(401);
 
+    // Reject cross-site POST /auth/start (login CSRF defense)
+    const crossSiteStart = await app.request('http://localhost:3003/auth/start', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Origin: 'https://evil.example',
+      },
+      body: 'strength=lite',
+    });
+    expect(crossSiteStart.status).toBe(403);
+
     // Sign in with Lite
     const startLite = await app.request('http://localhost:3003/auth/start', {
       method: 'POST',

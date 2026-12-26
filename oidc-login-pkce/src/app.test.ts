@@ -78,6 +78,17 @@ describe('oidc-login-pkce starter', () => {
       fetchImpl: mockFetch,
     });
 
+    // 0. Reject cross-site POST /auth/start (login CSRF defense)
+    const crossSiteStart = await app.request('http://localhost:3002/auth/start', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Origin: 'https://evil.example',
+      },
+      body: 'strength=standard',
+    });
+    expect(crossSiteStart.status).toBe(403);
+
     // 1. Start login
     const startRes = await app.request('http://localhost:3002/auth/start', {
       method: 'POST',

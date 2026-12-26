@@ -1,10 +1,11 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { Hono } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import {
   createPass23LoginRequest,
   exchangePass23LoginCode,
   satisfiesIdentityStrength,
+  stripTrailingChar,
   type KycStrength,
   type Pass23LoginClaims,
 } from '@23pass/node';
@@ -89,18 +90,34 @@ function parseStrength(raw: unknown): KycStrength {
   return raw === 'standard' || raw === 'strong' ? raw : 'lite';
 }
 
+function constantTimeEqual(a: string, b: string): boolean {
+  const aBuf = Buffer.from(a, 'utf8');
+  const bBuf = Buffer.from(b, 'utf8');
+  if (aBuf.length !== bBuf.length) return false;
+  return timingSafeEqual(aBuf, bBuf);
+}
+
 export function createEnterpriseSsoApp(config: EnterpriseSsoConfig) {
   const app = new Hono();
   const isHttps = config.publicOrigin.startsWith('https://');
-  const redirectUri = `${config.publicOrigin.replace(/\/+$/, '')}/auth/callback`;
+  const publicBase = stripTrailingChar(config.publicOrigin.trim(), '/');
+  const expectedOrigin = new URL(publicBase).origin;
+  const redirectUri = `${publicBase}/auth/callback`;
   const txCookieName = isHttps ? '__Host-p23_sso_tx' : 'p23_sso_tx';
   const sessionCookieName = isHttps ? '__Host-p23_sso_session' : 'p23_sso_session';
+
+  function isCrossSitePost(originHeader: string | undefined, fetchSite: string | undefined): boolean {
+    if (originHeader && originHeader.trim() !== expectedOrigin) return true;
+    if (fetchSite && fetchSite.trim().toLowerCase() === 'cross-site') return true;
+    return false;
+  }
 
   app.use('*', async (c, next) => {
     await next();
     c.header('X-Content-Type-Options', 'nosniff');
     c.header('X-Frame-Options', 'DENY');
     c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+    c.header('Content-Security-Policy', "default-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'");
     c.header('Cache-Control', 'no-store');
   });
 
@@ -174,6 +191,9 @@ export function createEnterpriseSsoApp(config: EnterpriseSsoConfig) {
   });
 
   app.post('/auth/start', async (c) => {
+    if (isCrossSitePost(c.req.header('Origin'), c.req.header('Sec-Fetch-Site'))) {
+      return c.json({ error: 'cross_site_request_forbidden' }, 403);
+    }
     if (!config.clientId) {
       return c.redirect('/?error=PASS23_CLIENT_ID+is+not+configured', 303);
     }
@@ -223,7 +243,7 @@ export function createEnterpriseSsoApp(config: EnterpriseSsoConfig) {
     const tx = unsealJson<PendingTx>(config.cookieSecret, 'sso-tx', getCookie(c, txCookieName));
     deleteCookie(c, txCookieName, { path: '/' });
 
-    if (!tx || tx.exp < Date.now() || !state || state !== tx.state || !code) {
+    if (!tx || tx.exp < Date.now() || !state || !constantTimeEqual(state, tx.state) || !code) {
       return c.redirect('/?error=invalid_or_expired_oidc_state', 303);
     }
 
@@ -265,6 +285,9 @@ export function createEnterpriseSsoApp(config: EnterpriseSsoConfig) {
   });
 
   app.post('/auth/logout', (c) => {
+    if (isCrossSitePost(c.req.header('Origin'), c.req.header('Sec-Fetch-Site'))) {
+      return c.json({ error: 'cross_site_request_forbidden' }, 403);
+    }
     deleteCookie(c, txCookieName, { path: '/' });
     deleteCookie(c, sessionCookieName, { path: '/' });
     return c.redirect('/', 303);

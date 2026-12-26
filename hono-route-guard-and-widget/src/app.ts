@@ -68,6 +68,7 @@ export function createApp(config: AppConfig) {
     c.header('X-Content-Type-Options', 'nosniff');
     c.header('X-Frame-Options', 'DENY');
     c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+    c.header('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
   });
 
   // Mount 23Pass Route Guard middleware (automatically handles /__23pass/callback too)
