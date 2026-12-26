@@ -1,9 +1,9 @@
-# Hono + `@23pass/node`: Route Guard & Action Widget Starter
+# Hono + `@23pass/node`: Site Guard (Route Guard & Action Guard) Starter
 
 A minimal, production-ready Hono server demonstrating both application-layer 23Pass integrations:
 
 1. **Route Guard Middleware (`createHonoMiddleware`)** — syncs your site's route rules & post-quantum `ML-DSA-87` JWKS from the 23Pass Dashboard (with a local fallback policy), verifies sealed `__Host-23pass_session` cookies in `<0.1 ms`, and enforces per-route assurance tiers (`lite`, `standard`, `strong`).
-2. **Action Widget (`/sdk.js`) + `verifyPass23Token()`** — embeds the browser widget inside a sensitive form (`POST /api/transfer`) and atomically redeems the single-use `23pass_token` server-side.
+2. **Action Guard (`/sdk.js` + `verifyPass23Token()`)** — embeds the browser widget inside a sensitive form (`POST /api/transfer`) and atomically redeems the single-use `23pass_token` server-side.
 
 Live hosted counterpart: **[demo.23pass.com.au](https://demo.23pass.com.au)**
 
@@ -22,12 +22,12 @@ Open [http://localhost:3001](http://localhost:3001).
 
 | Route | Protection | Description |
 | --- | --- | --- |
-| `GET /` | Public (`0 ms` passthrough) | Overview + Action Widget form |
+| `GET /` | Public (`0 ms` passthrough) | Overview + Action Guard form |
 | `GET /banking/accounts` | `foreign_only` (`lite`) | Instant AU domestic fast-path; gates overseas & AU VPN traffic |
 | `GET /statements/tax` | `all_traffic` (`lite`) | Requires AU SMS / Bank verification for all visitors |
 | `GET /transfers/wire` | `all_traffic` (`standard`) | Requires ephemeral AU Photo ID + 3D Selfie |
 | `GET /vault/treasury` | `all_traffic` (`strong`) | Requires 3-Factor (SMS + AU Photo ID + APRA Bank) |
-| `POST /api/transfer` | `verifyPass23Token()` | Atomic server-side verification of Action Widget `23pass_token` |
+| `POST /api/transfer` | `verifyPass23Token()` | Atomic server-side verification of Action Guard `23pass_token` |
 | `GET /health` | Bypassed | Minimal JSON health check |
 
 ## Local Geo Testing

@@ -23,7 +23,7 @@ describe('hono-route-guard-and-widget starter', () => {
 
     const home = await app.request('http://localhost/');
     expect(home.status).toBe(200);
-    expect(await home.text()).toContain('23Pass™ Route Guard + Action Widget Starter');
+    expect(await home.text()).toContain('23Pass™ Site Guard — Route Guard + Action Guard Starter');
   });
 
   it('fast-paths AU residential traffic on /banking/accounts and gates overseas traffic', async () => {

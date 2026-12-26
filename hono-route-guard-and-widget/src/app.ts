@@ -105,7 +105,7 @@ export function createApp(config: AppConfig) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>23Pass Route Guard &amp; Action Widget Starter</title>
+  <title>23Pass Site Guard (Route Guard &amp; Action Guard) Starter</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 780px; margin: 40px auto; padding: 0 20px; color: #0f172a; line-height: 1.5; }
     nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; }
@@ -119,7 +119,7 @@ export function createApp(config: AppConfig) {
   </style>
 </head>
 <body>
-  <h1>23Pass™ Route Guard + Action Widget Starter</h1>
+  <h1>23Pass™ Site Guard — Route Guard + Action Guard Starter</h1>
   <p>Status: <code>${escapeHtml(pass23?.decision ?? (isConfigured ? 'passthrough' : 'awaiting PASS23_SITE_KEY / PASS23_SECRET_KEY'))}</code></p>
 
   <nav>
@@ -131,7 +131,7 @@ export function createApp(config: AppConfig) {
   </nav>
 
   <div class="card">
-    <h2>Action Widget Form (<code>/sdk.js</code> + <code>verifyPass23Token</code>)</h2>
+    <h2>Action Guard Form (<code>/sdk.js</code> + <code>verifyPass23Token</code>)</h2>
     <form id="transfer-form">
       <label for="amount">Amount (AUD)</label>
       <input id="amount" name="amount" type="number" min="1" value="250" required />
@@ -201,7 +201,7 @@ export function createApp(config: AppConfig) {
     const recipient = typeof body?.recipient === 'string' ? body.recipient.trim() : '';
 
     if (!token) {
-      return c.json({ ok: false, error: 'Missing 23pass_token from the Action Widget.' }, 400);
+      return c.json({ ok: false, error: 'Missing 23pass_token from Action Guard.' }, 400);
     }
     if (!Number.isFinite(amount) || amount <= 0 || !recipient) {
       return c.json({ ok: false, error: 'Provide a valid positive amount and recipient.' }, 400);

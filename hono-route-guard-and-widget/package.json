@@ -2,7 +2,7 @@
   "name": "23pass-example-hono-route-guard-and-widget",
   "version": "1.0.0",
   "private": true,
-  "description": "Minimal Hono starter for 23Pass Route Guard (@23pass/node) + Action Widget (/sdk.js)",
+  "description": "Minimal Hono starter for 23Pass Site Guard: Route Guard (@23pass/node) + Action Guard (/sdk.js)",
   "type": "module",
   "engines": {
     "node": ">=22.0.0"

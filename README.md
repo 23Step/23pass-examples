@@ -1,6 +1,6 @@
 # 23Pass™ Starter Examples
 
-Official standalone starter applications for **[23Pass™](https://23pass.com.au)** — Sovereign Australian Identity Verification Sessions, Route Guard Middleware, Action Widget, Zero-Code Reverse Proxy Sidecar, and Passwordless OIDC + PKCE Login.
+Official standalone starter applications for **[23Pass™](https://23pass.com.au)** — Sovereign Australian Identity Verification Sessions, **Site Guard** (Route Guard Middleware & Action Guard), Zero-Code Reverse Proxy Sidecar, and Passwordless OIDC + PKCE Login.
 
 Every starter in this repository is self-contained, installs the published public packages (`@23pass/node`, `@23pass/js`, `@23pass/authd` / `ghcr.io/23step/23pass-authd:latest`), contains **zero secrets or internal infrastructure URLs**, and includes automated tests.
 
@@ -9,7 +9,7 @@ Every starter in this repository is self-contained, installs the published publi
 | Starter | Integration Track | Live Hosted Demo | Key Packages |
 | --- | --- | --- | --- |
 | [`identity-verification-sessions`](./identity-verification-sessions) | Programmable **23Pass Identity** Verification Sessions (`createIdentitySession`, `getIdentitySession`, `redactIdentitySession`) + signed `X-23Pass-Signature` (`HMAC-SHA256`) webhooks | [23pass.com.au/identity](https://23pass.com.au/identity) | `@23pass/node`, `@23pass/js`, `hono` |
-| [`hono-route-guard-and-widget`](./hono-route-guard-and-widget) | Drop-in Route Guard middleware + Action Widget (`/sdk.js`) + atomic `verifyPass23Token()` | [demo.23pass.com.au](https://demo.23pass.com.au) | `@23pass/node`, `hono` |
+| [`hono-route-guard-and-widget`](./hono-route-guard-and-widget) | **Site Guard:** Drop-in Route Guard middleware + Action Guard (`/sdk.js` + atomic `verifyPass23Token()`) | [demo.23pass.com.au](https://demo.23pass.com.au) | `@23pass/node`, `hono` |
 | [`cloudflare-worker-proxy`](./cloudflare-worker-proxy) | Zero-SDK Cloudflare Worker edge proxy (`createCloudflareWorkerHandler`) with `request.cf` geo + origin lock | [demo-cloudflare.23pass.com.au](https://demo-cloudflare.23pass.com.au) | `@23pass/node` |
 | [`nginx-authd-sidecar`](./nginx-authd-sidecar) | Zero-code NGINX `auth_request` + `23pass-authd` sidecar protecting an unmodified upstream app (Docker Compose) | [demo-authd.23pass.com.au](https://demo-authd.23pass.com.au) | `ghcr.io/23step/23pass-authd`, `nginx` |
 | [`oidc-login-pkce`](./oidc-login-pkce) | Passwordless "Continue with 23Pass™" OIDC Authorization Code + PKCE `S256`, RS256 JWKS verification, `/oidc/userinfo`, and step-up tiers | [demo-login.23pass.com.au](https://demo-login.23pass.com.au) · [playground-oidc.23pass.com.au](https://playground-oidc.23pass.com.au) | `@23pass/node`, `hono` |
