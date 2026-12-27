@@ -8,7 +8,7 @@ Uses `createCloudflareWorkerHandler()` from `@23pass/node` to:
 - Strip spoofed client `X-23Pass-*` headers and strip `__Host-23pass_session` cookies before proxying upstream
 - Inject verified `X-23Pass-*` context headers and an optional `X-23Pass-Origin-Secret` header so your origin can reject direct internet requests
 
-Live hosted counterpart: **[demo-cloudflare.23pass.com.au](https://demo-cloudflare.23pass.com.au)**
+Live hosted counterpart: **[cloudflare.try23pass.com.au](https://cloudflare.try23pass.com.au)**
 
 ## Quick Start
 

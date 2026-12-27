@@ -9,7 +9,7 @@ A minimal Hono starter showing how an internal enterprise portal enforces tiered
 | `GET /workspace/treasury` | **Strong 3FA** (SMS + Photo ID + APRA Bank) | `urn:23pass:strength:strong` |
 | `GET /workspace/break-glass` | **Strong 3FA + 4FA FIDO2 Hardware Key (AAL3)** | `urn:23pass:strength:strong:hwk` |
 
-Live hosted counterpart: **[demo-enterprise-sso.23pass.com.au](https://demo-enterprise-sso.23pass.com.au)**
+Live hosted counterpart: **[sso.try23pass.com.au](https://sso.try23pass.com.au)**
 
 ## Quick Start
 

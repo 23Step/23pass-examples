@@ -7,7 +7,7 @@ This Docker Compose stack runs three containers:
 2. **`authd`** (`ghcr.io/23step/23pass-authd:latest`, internal `:2323`) — syncs your site's route rules & `ML-DSA-87` JWKS from the 23Pass Dashboard and evaluates every request over loopback.
 3. **`upstream`** (`upstream/server.mjs`, internal `:8081`) — a zero-dependency Node.js server showing the verified `X-23Pass-*` headers injected by NGINX.
 
-Live hosted counterpart: **[demo-authd.23pass.com.au](https://demo-authd.23pass.com.au)**  
+Live hosted counterpart: **[authd.try23pass.com.au](https://authd.try23pass.com.au)**  
 Sidecar repo: **[23Step/23pass-authd](https://github.com/23Step/23pass-authd)**
 
 ## Quick Start

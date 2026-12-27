@@ -5,7 +5,7 @@ A minimal, production-ready Hono server demonstrating both application-layer 23P
 1. **Route Guard Middleware (`createHonoMiddleware`)** — syncs your site's route rules & post-quantum `ML-DSA-87` JWKS from the 23Pass Dashboard (with a local fallback policy), verifies sealed `__Host-23pass_session` cookies in `<0.1 ms`, and enforces per-route assurance tiers (`lite`, `standard`, `strong`).
 2. **Action Guard (`/sdk.js` + `verifyPass23Token()`)** — embeds the browser widget inside a sensitive form (`POST /api/transfer`) and atomically redeems the single-use `23pass_token` server-side.
 
-Live hosted counterpart: **[demo.23pass.com.au](https://demo.23pass.com.au)**
+Live hosted counterpart: **[try23pass.com.au](https://try23pass.com.au)**
 
 ## Quick Start
 
