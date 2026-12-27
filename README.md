@@ -9,11 +9,11 @@ Every starter in this repository is self-contained, installs the published publi
 | Starter | Integration Track | Live Hosted Demo | Key Packages |
 | --- | --- | --- | --- |
 | [`identity-verification-sessions`](./identity-verification-sessions) | Programmable **23Pass Identity** Verification Sessions (`createIdentitySession`, `getIdentitySession`, `redactIdentitySession`) + signed `X-23Pass-Signature` (`HMAC-SHA256`) webhooks | [23pass.com.au/identity](https://23pass.com.au/identity) | `@23pass/node`, `@23pass/js`, `hono` |
-| [`hono-route-guard-and-widget`](./hono-route-guard-and-widget) | **Site Guard:** Drop-in Route Guard middleware + Action Guard (`/sdk.js` + atomic `verifyPass23Token()`) | [demo.23pass.com.au](https://demo.23pass.com.au) | `@23pass/node`, `hono` |
-| [`cloudflare-worker-proxy`](./cloudflare-worker-proxy) | Zero-SDK Cloudflare Worker edge proxy (`createCloudflareWorkerHandler`) with `request.cf` geo + origin lock | [demo-cloudflare.23pass.com.au](https://demo-cloudflare.23pass.com.au) | `@23pass/node` |
-| [`nginx-authd-sidecar`](./nginx-authd-sidecar) | Zero-code NGINX `auth_request` + `23pass-authd` sidecar protecting an unmodified upstream app (Docker Compose) | [demo-authd.23pass.com.au](https://demo-authd.23pass.com.au) | `ghcr.io/23step/23pass-authd`, `nginx` |
-| [`oidc-login-pkce`](./oidc-login-pkce) | Passwordless "Continue with 23Pass™" OIDC Authorization Code + PKCE `S256`, RS256 JWKS verification, `/oidc/userinfo`, and step-up tiers | [demo-login.23pass.com.au](https://demo-login.23pass.com.au) · [playground-oidc.23pass.com.au](https://playground-oidc.23pass.com.au) | `@23pass/node`, `hono` |
-| [`enterprise-sso-3fa`](./enterprise-sso-3fa) | Enterprise workforce SSO & step-up OIDC 3FA (Lite / Standard / Strong / 4FA Hardware Key) + Entra ID EAM / Okta / Auth0 / Keycloak setup | [demo-enterprise-sso.23pass.com.au](https://demo-enterprise-sso.23pass.com.au) | `@23pass/node`, `hono` |
+| [`hono-route-guard-and-widget`](./hono-route-guard-and-widget) | **Site Guard:** Drop-in Route Guard middleware + Action Guard (`/sdk.js` + atomic `verifyPass23Token()`) | [try23pass.com.au](https://try23pass.com.au) | `@23pass/node`, `hono` |
+| [`cloudflare-worker-proxy`](./cloudflare-worker-proxy) | Zero-SDK Cloudflare Worker edge proxy (`createCloudflareWorkerHandler`) with `request.cf` geo + origin lock | [cloudflare.try23pass.com.au](https://cloudflare.try23pass.com.au) | `@23pass/node` |
+| [`nginx-authd-sidecar`](./nginx-authd-sidecar) | Zero-code NGINX `auth_request` + `23pass-authd` sidecar protecting an unmodified upstream app (Docker Compose) | [authd.try23pass.com.au](https://authd.try23pass.com.au) | `ghcr.io/23step/23pass-authd`, `nginx` |
+| [`oidc-login-pkce`](./oidc-login-pkce) | Passwordless "Continue with 23Pass™" OIDC Authorization Code + PKCE `S256`, RS256 JWKS verification, `/oidc/userinfo`, and step-up tiers | [login.try23pass.com.au](https://login.try23pass.com.au) · [oidc.try23pass.com.au](https://oidc.try23pass.com.au) | `@23pass/node`, `hono` |
+| [`enterprise-sso-3fa`](./enterprise-sso-3fa) | Enterprise workforce SSO & step-up OIDC 3FA (Lite / Standard / Strong / 4FA Hardware Key) + Entra ID EAM / Okta / Auth0 / Keycloak setup | [sso.try23pass.com.au](https://sso.try23pass.com.au) | `@23pass/node`, `hono` |
 
 ## Prerequisites
 

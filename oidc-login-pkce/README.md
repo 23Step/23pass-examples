@@ -3,8 +3,8 @@
 A minimal Hono starter showing a complete OpenID Connect Authorization Code + PKCE (`S256`) integration with **[23Pass™ Login](https://23pass.com.au/login)** using `@23pass/node`.
 
 Live hosted counterparts:
-- **[demo-login.23pass.com.au](https://demo-login.23pass.com.au)** (Edge Login Demo)
-- **[playground-oidc.23pass.com.au](https://playground-oidc.23pass.com.au)** (Interactive OIDC Debugger)
+- **[login.try23pass.com.au](https://login.try23pass.com.au)** (Edge Login Demo)
+- **[oidc.try23pass.com.au](https://oidc.try23pass.com.au)** (Interactive OIDC Debugger)
 
 ## What It Demonstrates
 
