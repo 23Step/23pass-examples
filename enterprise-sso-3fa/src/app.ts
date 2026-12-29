@@ -310,7 +310,9 @@ export function createEnterpriseSsoApp(config: EnterpriseSsoConfig) {
           401,
         );
       }
-      if (!satisfiesIdentityStrength(session.claims.kyc_strength, requiredStrength)) {
+      const currentStrength =
+        session.claims.kyc_strength === 'none' ? null : session.claims.kyc_strength;
+      if (!satisfiesIdentityStrength(currentStrength, requiredStrength)) {
         return c.json(
           {
             error: 'step_up_required',
